@@ -63,3 +63,31 @@ P.S.部分版本可能没有 `NSIS_APPLICATIONID_URL` ，具体看对应版本�
 1. `%LocalAppData%\tauri\WixTools314` <- 解压 `wix314-binaries.zip`
 1. `%LocalAppData%\tauri\NSIS` <- 解压 `nsis-3.11.zip`
 1. `%LocalAppData%\tauri\NSIS\Plugins\x86-unicode\additional` <- 复制 `nsis_tauri_utils.dll`
+
+## 使用自绘框架重构选型
+
+GPUI Kit 、Iced 、Slint 、egui 选型对比。
+
+保留模式有：GPUI Kit 、Iced 、Slint ，立即模式的唯一选择是 egui 。
+
+其中认可度高的明星项目： GPUI Kit 是长桥证券（大型项目验证但生态单一），Iced 是 COSMIC 桌面环境，egui 项目Rerun 和 bevy_egui ，Slint 并没有Star高的明星项目。
+
+对于字体的支持度：GPUI Kit 具有显著优势，Iced 和 Slint 次之，egui支持度不够。
+
+IME 支持： GPUI Kit 最佳，其次 Iced 和 egui 并列，最后 Slint 。
+ 
+代码风格上：GPUI Kit 倾向于显式通知，Iced维护了严格的数据单向流动，Slint基于 slint DSL 文件构建UI。
+
+AI 友好度：egui 因为简单直接所以最佳，其次是 Iced 的架构确定性，再然后是 GPUI Kit 类 React ，最后是 Slint 需要学习独立 DSL 且训练语义较少。
+
+开源协议自由度方面：egui 、Iced 、GPUI Kit 都使用 MIT / Apache-2.0 ， Slint 使用 GPLv3 （闭源不友好） / 闭源桌面移动web免费 / 闭源嵌入式收费。
+
+半透明背景效果的支持：Iced & GPUI Kit 框架官方提供 API ， egui 可以使用 tauri 维护的 window-vibrancy 间接实现， Slint 需要自己编码实现。
+
+全局快捷键和系统托盘图标：仅 Slint 内置系统托盘，其他均无支持，需要使用 tauri 维护的 global-hotkey / tray-icon 间接实现。
+
+性能：
+隐藏窗口时：Slint 明确零消耗，GPUI Kit 需要手动管理主动通知，Iced & egui 仍然占用 CPU 。
+隐藏窗口唤出瞬间：egui 立即模式性能最佳，GPUI Kit 对非活动窗口有帧率限制、会导致渐入动画不顺畅，Slint 在 Wayland 无法隐藏窗口、需要降级为窗口重建，Iced 存在闪白屏的问题。
+持续交互：GPUI Kit 性能最佳，Iced 响应式渲染性能次之，egui 性能与 UI 和代码复杂度高度相关，Slint 非性能导向。
+降级链路：egui 可从 wgpu 降级到 glow 、兼容性最好、立即模式性能可预测性最佳，Iced 从 wgpu 降级到 tiny-skia CPU 渲染，GPUI Kit 不存在降级选项。
