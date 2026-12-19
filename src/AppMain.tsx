@@ -100,6 +100,7 @@ todo list
 - 图标展示
   - 使用 https://github.com/iohannrabeson/file_icon_provider 提取系统图标
   - 使用 https://github.com/crabnebula-dev/file-icons 获得风格化图标
+  - 使用 https://pictogrammers.com/library/mdil/ 下载图标
 */
 
 // =================================
